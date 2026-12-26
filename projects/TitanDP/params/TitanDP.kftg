@@ -1,11 +1,11 @@
 /**********************************************************************
- * TDRP params for TitanDP
+ * TDRP params for /home/dixon/git/lrose-core/build/debug/codebase/apps/titan/src/TitanDP/TitanDP
  **********************************************************************/
 
 //======================================================================
 //
-// TitanDP it the dual-polarization version of the Thunderstorm 
-//   Identification, Tracking, Analysis and Nowcasting appliction. It 
+// TitanDP is the dual-polarization version of the Thunderstorm 
+//   Identification, Tracking, Analysis and Nowcasting application. It 
 //   identifies storms in 3-D radar dual-pol data stored in MDV format, 
 //   tracks the storms and forecasts their position using extrapolation.
 //
@@ -53,10 +53,10 @@ instance = "kftg";
 // Operating mode.
 //
 
-// REALTIME mode: Titan waits for a new input MDV file.
+// REALTIME mode: TitanDP waits for a new input MDV file.
 //
-// ARCHIVE mode: Titan iterates through the files between the start and 
-//   end times set by the user. 
+// ARCHIVE mode: TitanDP iterates through the files between the start 
+//   and end times set by the user. 
 //
 // RETRACK mode: only the tracking algorithm is rerun, using the 
 //   existing storms files (.storms.nc), for the days from -start to -end 
@@ -75,7 +75,7 @@ mode = ARCHIVE;
 // AUTO-RESTART OPTION.
 //
 // This allows you to automatically restart the program at a given time 
-//   of day (GMT). This keeps the output files simple - there is one 
+//   of day (UTC). This keeps the output files simple - there is one 
 //   series of files per day. If storm tracking is running it is also 
 //   restarted.
 //
@@ -85,7 +85,7 @@ mode = ARCHIVE;
 //
 // Auto-restart option. Always forced TRUE for REALTIME mode.
 //
-// If set, the program restarts at restart_time (GMT). The data from the 
+// If set, the program restarts at restart_time (UTC). The data from the 
 //   previous 'restart_overlap_period' is copied into the new file, so 
 //   that tracks at restart time will have some history. Use of this 
 //   option ensures that the storm and track files will not grow forever.
@@ -96,7 +96,7 @@ auto_restart = TRUE;
 
 ///////////// restart_time ////////////////////////////
 //
-// The time in the day (UCT/GMT) at which restart occurs.
+// The time in the day (UTC) at which restart occurs.
 //
 // The program will check for the passing of this time. Once data beyond 
 //   this time is found, restart will occur.
@@ -118,7 +118,7 @@ restart_time = {
 // The period copied to the new file on restart (secs).
 //
 // On restart, the program copies some of the previous file, to provide 
-//   history for storm_track. This is the duration of the copied data.
+//   history for the tracking. This is the duration of the copied data.
 //
 // Minimum val: 0
 //
@@ -146,9 +146,9 @@ input_url = "$(DATA_DIR)/mdv/radarCart/kftg";
 
 ///////////// max_realtime_valid_age //////////////////
 //
-// Max valid age of rdata input files in realtime mode (secs).
+// Max valid age of input files in realtime mode (secs).
 //
-// This the max valid age for an incoming file. The program will wait 
+// This is the max valid age for an incoming file. The program will wait 
 //   for a data file more recent than this age.
 //
 // Minimum val: 1
@@ -159,7 +159,7 @@ max_realtime_valid_age = 360;
 
 ///////////// input_search_sleep_msecs ////////////////
 //
-// Sleep interval which searching for new data - (millisecs).
+// Sleep interval while searching for new data (millisecs).
 //
 // This is the period of sleep time between successive checks for new 
 //   data. If you are searching on a remote URL, and the DataMapper is not 
@@ -178,79 +178,68 @@ input_search_sleep_msecs = 1000;
 //
 //======================================================================
  
-///////////// dbz_field_name //////////////////////////
+///////////// reflectivity_field_name /////////////////
 //
 // Reflectivity field name in input file.
 //
-// This is a required field.
+// This is the primary input field, and the only one required. Storms 
+//   are identified on it. All other fields are ancillary (see 
+//   ancillary_input_fields).
 //
 // Type: string
 
-dbz_field_name = "DBZ";
+reflectivity_field_name = "DBZ";
 
-///////////// negate_dbz_field ////////////////////////
+///////////// negate_reflectivity_field ///////////////
 //
-// Option to negate the data values in the dBZ field.
+// Option to negate the data values in the reflectivity field.
 //
-// If true, the data values in the dbz field will be multiplied by -1. 
-//   This is useful for running Titan on fields such as satellite IR 
-//   fields, in which 'storms' are areas of high negaive instead of high 
-//   positive values.
+// If true, the data values in the reflectivity field will be multiplied 
+//   by -1. This is useful for running Titan on fields such as satellite 
+//   IR fields, in which 'storms' are areas of high negative instead of 
+//   high positive values.
 //
 // Type: boolean
 
-negate_dbz_field = FALSE;
-
-///////////// vel_available ///////////////////////////
-//
-// Flag to indicate if velocity data is available.
-//
-// If this is set, velocity data is available in the radar volumes. 
-//   Velocity-based computations will be carried out. If not, 
-//   velocity-based computations will be omitted.
-//
-// Type: boolean
-
-vel_available = TRUE;
-
-///////////// vel_field_name //////////////////////////
-//
-// Radial velocity field name in input file.
-//
-// If velocity is not available, set this to an empty string.
-//
-// Type: string
-
-vel_field_name = "VEL";
+negate_reflectivity_field = FALSE;
 
 //======================================================================
 //
-// FIELDS FOR THE ENHANCED STORM PROPERTIES.
+// ANCILLARY INPUT FIELDS.
 //
-// The fields used by the enhanced storm properties, by role. A field is 
-//   read only if an enabled property needs it (see ENHANCED STORM 
-//   PROPERTIES), so the fields listed here cost nothing otherwise. The 
-//   convectivity, model temperature and model winds keep their own field 
-//   name params.
+// The input fields other than the reflectivity, by role. The velocity, 
+//   and the precip field chosen by dp_precip_flux_source, are read 
+//   whenever they are listed. The other fields are read only if an 
+//   enabled property needs them (see ENHANCED STORM PROPERTIES), so 
+//   listing them costs nothing otherwise. The convectivity, model 
+//   temperature and model winds keep their own field name params.
 //
 //======================================================================
  
-///////////// input_fields ////////////////////////////
+///////////// ancillary_input_fields //////////////////
 //
-// Input fields by role.
+// Ancillary input fields by role.
 //
 // role: what the field is used for. name: the field name in the input 
 //   volume. required: if TRUE, a scan whose volume lacks the field (when 
 //   it is needed) is not processed; if FALSE, the properties that need it 
 //   are set missing for that scan, with one warning per field per run. A 
-//   role not listed here is not available. The fields must be on the 
-//   reflectivity grid: the 3-D fields on its levels, and the 2-D fields 
-//   (FIELD_PRECIP_RATE_2D, FIELD_ECHO_TYPE_2D, FIELD_TERRAIN_HT) with a 
-//   single level. A field on another grid is treated as missing for the 
-//   scan. FIELD_PRECIP_RATE_3D and FIELD_PRECIP_RATE_2D are precip rates 
-//   in mm/hr. FIELD_PID holds NCAR PID codes. FIELD_ECHO_TYPE_3D and 
-//   FIELD_ECHO_TYPE_2D hold the ECCO categories. FIELD_TERRAIN_HT is in 
-//   km MSL.
+//   role not listed here is not available: remove an entry to stop using 
+//   that field. The fields must be on the reflectivity grid: the 3-D 
+//   fields on its levels, and the 2-D fields (FIELD_QPE_2D, 
+//   FIELD_TERRAIN_HT) with a single level. A field on another grid is 
+//   treated as missing for the scan.
+//
+// FIELD_VELOCITY is the radial velocity, used for the vorticity. List 
+//   it only for single-radar input: a velocity merged from several radars 
+//   has no meaning. It is to be replaced by FIELD_AZ_SHEAR.
+//
+// FIELD_QPE_2D is the surface precip rate estimate (QPE), in mm/hr. 
+//   FIELD_PRECIP_RATE_3D is a precip rate on the radar levels, in mm/hr. 
+//   See dp_precip_flux_source.
+//
+// FIELD_PID holds NCAR PID codes. FIELD_ECHO_TYPE_3D holds the ECCO 
+//   categories. FIELD_TERRAIN_HT is in km MSL.
 //
 // Type: struct
 //   typedef struct {
@@ -261,9 +250,9 @@ vel_field_name = "VEL";
 //          FIELD_RHOHV
 //          FIELD_PID
 //          FIELD_PRECIP_RATE_3D
-//          FIELD_PRECIP_RATE_2D
+//          FIELD_QPE_2D
 //          FIELD_ECHO_TYPE_3D
-//          FIELD_ECHO_TYPE_2D
+//          FIELD_VELOCITY
 //          FIELD_AZ_SHEAR
 //          FIELD_TERRAIN_HT
 //          FIELD_COVERAGE
@@ -275,7 +264,7 @@ vel_field_name = "VEL";
 //
 // 1D array - variable length.
 
-input_fields = {
+ancillary_input_fields = {
   {
     role = FIELD_ZDR,
     name = "ZDR",
@@ -307,7 +296,7 @@ input_fields = {
   }
   ,
   {
-    role = FIELD_PRECIP_RATE_2D,
+    role = FIELD_QPE_2D,
     name = "QPE_HYBRID",
     required = FALSE
   }
@@ -319,9 +308,9 @@ input_fields = {
   }
   ,
   {
-    role = FIELD_ECHO_TYPE_2D,
-    name = "EchoType2D",
-    required = FALSE
+    role = FIELD_VELOCITY,
+    name = "VEL",
+    required = TRUE
   }
   ,
   {
@@ -516,7 +505,7 @@ convectivity_field_name = "Convectivity3D";
 //
 // Lower convectivity threshold for storm identification.
 //
-// This threshold will be applied in addion to low_dbz_threshold.
+// This threshold will be applied in addition to low_dbz_threshold.
 //
 // Type: double
 
@@ -526,7 +515,7 @@ low_convectivity_threshold = 0.5;
 //
 // Upper convectivity threshold for storm identification.
 //
-// This threshold will be applied in addion to high_dbz_threshold.
+// This threshold will be applied in addition to high_dbz_threshold.
 //
 // Type: double
 
@@ -550,7 +539,7 @@ high_convectivity_threshold = 1;
 //   region at the higher reflectivity, the entire outer envelope is used. 
 //   If there are two or more regions which meet or exceed the required 
 //   characteristics, these regions are grown back out to the original 
-//   envelop, but stop growing where they meet between the 
+//   envelope, but stop growing where they meet between the 
 //   higher-reflectivity areas. The final storms are computed by breaking 
 //   the original storm into regions based upon these secondary areas.
 //
@@ -561,7 +550,7 @@ high_convectivity_threshold = 1;
 // 	min_storm_size: 100 km3
 // 	dual dbz_threshold: 45 dBZ
 // 	min_fraction_all_parts: 0.10
-// 	min_fration_each_part: 0.005
+// 	min_fraction_each_part: 0.005
 // 	min_area_each_part: 10 km2.
 //
 // Type: boolean
@@ -629,9 +618,9 @@ dual_threshold_url = "mdv/dual_threshold";
  
 ///////////// base_threshold //////////////////////////
 //
-// Storm base threshold (km).
+// Storm base threshold (km MSL).
 //
-// Storms identification is only performed using CAPPIs at or above this 
+// Storm identification is only performed using CAPPIs at or above this 
 //   threshold. Reflectivity values in CAPPIs below the base are ignored.
 //
 // Type: double
@@ -640,9 +629,9 @@ base_threshold = 0;
 
 ///////////// top_threshold ///////////////////////////
 //
-// Storm top threshold (km).
+// Storm top threshold (km MSL).
 //
-// Storms identification is only performed using CAPPIs at or below this 
+// Storm identification is only performed using CAPPIs at or below this 
 //   threshold. Reflectivity values in CAPPIs above the top are ignored.
 //
 // Type: double
@@ -653,7 +642,7 @@ top_threshold = 30;
 //
 // Minimum storm size (km2 or km3 depending on input grid type).
 //
-// Storms must exceed this size to be considered valie.  If the data is 
+// Storms must exceed this size to be considered valid. If the data is 
 //   2D (i.e. nz == 1), the units are km2; if the data is 3D, units are 
 //   km3.
 //
@@ -665,7 +654,7 @@ min_storm_size = 30;
 //
 // Maximum storm size (km2 or km3 depending on input grid type).
 //
-// Storms must not exceed this size to be considered valid.  If the data 
+// Storms must not exceed this size to be considered valid. If the data 
 //   is 2D (i.e. nz == 1), the units are km2; if the data is 3D, the units 
 //   are km3.
 //
@@ -696,10 +685,10 @@ check_range_limits = FALSE;
 // If set, the storm orientation and shape are checked for second trip 
 //   characteristics. An elongated, low storm with a major axis lined up 
 //   with the radar indicates a likely second-trip echo. For a storm to be 
-//   considered second-trip, all 3 of the following tests must be passwd: 
+//   considered second-trip, all 3 of the following tests must be passed: 
 //   (a) the horizontal aspect ratio exceeds the given parameter; (b) the 
 //   vertical aspect ratio exceeds the given parameter; (c) the horizontal 
-//   orientation lies close to the line from the radra. If the storm is 
+//   orientation lies close to the line from the radar. If the storm is 
 //   thought to be second-trip, the second-trip flag is set.
 //
 // Type: boolean
@@ -751,25 +740,30 @@ sectrip_orientation_error = 10;
 
 //======================================================================
 //
-// PRECIP RATE AND MASS PARAMETERS.
+// PRECIP FLUX.
+//
+// The storm-total precip flux (m3/s) is computed at each scan, in two 
+//   ways:
+//
+// (a) precip_flux, from the reflectivity with the Z-R relationship 
+//   (ZR), over the storm's precip area on the plane chosen by 
+//   precip_computation_mode. Always computed, as in Titan, so that a flux 
+//   is available when only reflectivity is.
+//
+// (b) dp_precip_flux, from the precip field chosen by 
+//   dp_precip_flux_source: by default the 2-D QPE field (FIELD_QPE_2D in 
+//   ancillary_input_fields). Computed whenever that field is listed and 
+//   present in the volume. If it is not available, dp_precip_flux is 
+//   missing, and precip_flux, from Z-R, is the flux to use.
 //
 //======================================================================
  
-///////////// hail_dbz_threshold //////////////////////
-//
-// Hail reflectivity threshold.
-//
-// The threshold between rain and hail (dBZ).
-//
-// Type: double
-
-hail_dbz_threshold = 55;
-
 ///////////// ZR //////////////////////////////////////
 //
 // Z-R parameters for rainfall.
 //
-// Parameters in Z-R relationship for rainfall.
+// Parameters in Z-R relationship for rainfall, Z = coeff * R^expon, for 
+//   precip_flux.
 //
 // Type: struct
 //   typedef struct {
@@ -783,23 +777,23 @@ ZR = {
     expon = 1.6
 };
 
-///////////// ZM //////////////////////////////////////
+///////////// dp_precip_flux_source ///////////////////
 //
-// Z-M parameters for rain.
+// Source of the precip rate for dp_precip_flux.
 //
-// Parameters in Z-M relationship for rain.
+// PRECIP_FLUX_FROM_2D_QPE: the surface precip rate estimate, 
+//   FIELD_QPE_2D, over the storm's projected area. 
+//   PRECIP_FLUX_FROM_3D_RATE: the 3-D precip rate, FIELD_PRECIP_RATE_3D, 
+//   on the plane chosen by precip_computation_mode, within the storm's 
+//   projected area. Either way, the mean and max precip rate over the 
+//   same cells are also stored.
 //
-// Type: struct
-//   typedef struct {
-//      double coeff;
-//      double expon;
-//   }
-//
+// Type: enum
+// Options:
+//     PRECIP_FLUX_FROM_2D_QPE
+//     PRECIP_FLUX_FROM_3D_RATE
 
-ZM = {
-    coeff = 20465,
-    expon = 1.75
-};
+dp_precip_flux_source = PRECIP_FLUX_FROM_2D_QPE;
 
 ///////////// precip_computation_mode /////////////////
 //
@@ -811,8 +805,8 @@ ZM = {
 // PRECIP_AT_SPECIFIED_HT: specify the height of the plane from which 
 //   precip is to be computed. See 'precip_plane_ht'.
 //
-// PRECIP_FROM_LOWEST_VALID_HT: compute precip from the lowest valid 
-//   plane in the storm, i.e. the CAPPI corresponding to 'base_threshold'.
+// PRECIP_AT_LOWEST_VALID_HT: compute precip from the lowest valid plane 
+//   in the storm, i.e. the CAPPI corresponding to 'base_threshold'.
 //
 // PRECIP_FROM_LOWEST_AVAILABLE_REFL: compute precip from lowest 
 //   available reflectivity in a column, i.e. from the lowest point at 
@@ -831,8 +825,8 @@ precip_computation_mode = PRECIP_FROM_COLUMN_MAX;
 //
 // Minimum height for computing precip (km).
 //
-// See 'precip_mode'. This is the minimum height, in km MSL, of any 
-//   plane used for computing precip, for the following modes: 
+// See 'precip_computation_mode'. This is the minimum height, in km MSL, 
+//   of any plane used for computing precip, for the following modes: 
 //   PRECIP_FROM_COLUMN_MAX or PRECIP_FROM_LOWEST_AVAILABLE_REFL. Data 
 //   from planes outside these limits will not be used.
 //
@@ -844,8 +838,8 @@ precip_min_ht = 0;
 //
 // Maximum height for computing precip (km).
 //
-// See 'precip_mode'. This is the maximum height, in km MSL, of any 
-//   plane used for computing precip, for the following modes: 
+// See 'precip_computation_mode'. This is the maximum height, in km MSL, 
+//   of any plane used for computing precip, for the following modes: 
 //   PRECIP_FROM_COLUMN_MAX or PRECIP_FROM_LOWEST_AVAILABLE_REFL. Data 
 //   from planes outside these limits will not be used.
 //
@@ -857,9 +851,9 @@ precip_max_ht = 6;
 //
 // Height of precip plane (km).
 //
-// See 'precip_mode'. This is the height, in km MSL, of the plane from 
-//   which precip will be computed if precip_mode is 
-//   PRECIP_AT_SPECIFIED_HT.
+// See 'precip_computation_mode'. This is the height, in km MSL, of the 
+//   plane from which precip will be computed if precip_computation_mode 
+//   is PRECIP_AT_SPECIFIED_HT.
 //
 // Type: double
 
@@ -867,17 +861,60 @@ precip_plane_ht = 2;
 
 //======================================================================
 //
+// MASS ESTIMATION.
+//
+// The storm mass (ktons), and the mass per layer, are computed from the 
+//   reflectivity with the Z-M relationship (ZM), over the whole storm 
+//   volume. The hail mass for the hail metrics has its own relationship 
+//   (hail_ZM, in the hail metrics section).
+//
+//======================================================================
+ 
+///////////// ZM //////////////////////////////////////
+//
+// Z-M parameters for rain.
+//
+// Parameters in Z-M relationship for rain, Z = coeff * M^expon.
+//
+// Type: struct
+//   typedef struct {
+//      double coeff;
+//      double expon;
+//   }
+//
+
+ZM = {
+    coeff = 20465,
+    expon = 1.75
+};
+
+///////////// hail_dbz_threshold //////////////////////
+//
+// Hail reflectivity threshold (dBZ).
+//
+// The threshold between rain and hail. For the mass and the 
+//   reflectivity-weighted properties, reflectivity above this value is 
+//   set to it, so hail does not dominate them. A storm with reflectivity 
+//   above it is flagged as having hail present. The Z-R precip_flux is 
+//   not affected.
+//
+// Type: double
+
+hail_dbz_threshold = 55;
+
+//======================================================================
+//
 // REFLECTIVITY DISTRIBUTION.
 //
 // NOTE: the 2D reflectivity histogram will be computed for a plane in 
-//   the same manner as precipitation. See 'precip_mode' parameter for 
-//   more details.
+//   the same manner as precipitation. See the 'precip_computation_mode' 
+//   parameter for more details.
 //
 //======================================================================
  
 ///////////// dbz_hist_interval ///////////////////////
 //
-// Dbz histogram interval.
+// dBZ histogram interval (dBZ).
 //
 // Reflectivity interval for the 2-D and 3-D reflectivity distributions.
 //
@@ -1014,10 +1051,12 @@ model_v_field_name = "V";
 //
 // IN DEVELOPMENT: the properties are not computed yet. Turning a group 
 //   on reads the fields it needs, and records the setting in the storms 
-//   file, but the properties stay missing. Each group is off by default, 
-//   so a params file without these settings runs as before. The settings 
-//   are stored in the storms file, and must not change within a day: on 
-//   restart with different settings, the day's files are started again.
+//   file, but the properties stay missing. The same holds for 
+//   dp_precip_flux (see PRECIP FLUX), which has no switch. Each group is 
+//   off by default, so a params file without these settings runs as 
+//   before. The settings are stored in the storms file, and must not 
+//   change within a day: on restart with different settings, the day's 
+//   files are started again.
 //
 //======================================================================
  
@@ -1033,33 +1072,6 @@ model_v_field_name = "V";
 // Type: boolean
 
 compute_temp_props = FALSE;
-
-///////////// compute_precip_from_rate ////////////////
-//
-// Option to compute precip from a precip rate field.
-//
-// The precip flux and the mean and max precip rate over the storm's 
-//   projected area, from the field chosen by precip_rate_source. The v5 
-//   precip_flux, from Z-R, is unchanged.
-//
-// Type: boolean
-
-compute_precip_from_rate = FALSE;
-
-///////////// precip_rate_source //////////////////////
-//
-// Source of the precip rate for compute_precip_from_rate.
-//
-// PRECIP_RATE_FROM_2D_FIELD: the FIELD_PRECIP_RATE_2D field. 
-//   PRECIP_RATE_FROM_3D_FIELD: the FIELD_PRECIP_RATE_3D field, on the 
-//   plane chosen by precip_computation_mode.
-//
-// Type: enum
-// Options:
-//     PRECIP_RATE_FROM_2D_FIELD
-//     PRECIP_RATE_FROM_3D_FIELD
-
-precip_rate_source = PRECIP_RATE_FROM_2D_FIELD;
 
 ///////////// compute_pid_props ///////////////////////
 //
@@ -1077,9 +1089,10 @@ compute_pid_props = FALSE;
 //
 // Option to compute the echo type properties.
 //
-// Fractions of the storm volume and projected area in each ECCO echo 
-//   type, and the convectivity statistics. Needs FIELD_ECHO_TYPE_3D, 
-//   FIELD_ECHO_TYPE_2D and the convectivity (convectivity_field_name).
+// Fractions of the storm volume in each ECCO echo type, fractions of 
+//   the projected area by the column-maximum echo type, and the 
+//   convectivity statistics. Needs FIELD_ECHO_TYPE_3D and the 
+//   convectivity (convectivity_field_name).
 //
 // Type: boolean
 
@@ -1148,7 +1161,7 @@ store_model_winds = FALSE;
 //
 
 //
-// HAIL_METRICS: compute the hail metrics: Foot-Krauss category (FOKR), 
+// HAIL_METRICS: compute the hail metrics: Foote-Krauss category (FOKR), 
 //   Waldvogel-probability-of-hail, hail-mass-aloft and 
 //   vertically-integrated-hail-mass (VIHM). This is the legacy mode in 
 //   Titan. 
@@ -1159,7 +1172,7 @@ store_model_winds = FALSE;
 //   Estimated Hail Size (mm).
 //
 // The NEXRAD HDA is described in: Arthur Witt, Michael D. Eilts, 
-//   Gregory J. Stumph, J. T. Johnson, E DeWayne Mitchell and Kevin W 
+//   Gregory J. Stumpf, J. T. Johnson, E. DeWayne Mitchell and Kevin W. 
 //   Thomas: An Enhanced Hail Detection Algorithm for the WSR-88D. Weather 
 //   and Forecasting, Volume 13, June 1998.
 //
@@ -1226,7 +1239,7 @@ hail_mass_dbz_threshold = 45;
  
 ///////////// FOKR_cat1_zmax_thresh ///////////////////
 //
-// For S-band use 40, for C-band use use 40.
+// For S-band use 40, for C-band use 40.
 //
 // Type: double
 
@@ -1267,8 +1280,8 @@ FOKR_cat4_zmax_thresh = 65;
 // Storms data directory. The storm files are written to this directory.
 //
 // It is strongly recommended that you use an absolute path for this 
-//   directory - i.e. start either with '/' or '.'. It is also common to 
-//   start with an environment variable, e.g. $(DATA_DIR).
+//   directory, i.e. start with '/'. It is also common to start with an 
+//   environment variable, e.g. $(DATA_DIR).
 //
 // Type: string
 
@@ -1373,8 +1386,8 @@ verify_url = "mdv/verify";
 //
 // Option to run tracking automatically.
 //
-// If this is set, StormIdent will communicate with the storm tracking 
-//   program, so that the tracking is performed after each scan.
+// If this is set, the storms are tracked after each scan is identified. 
+//   If not, only the storms file is written.
 //
 // Type: boolean
 
@@ -1382,7 +1395,7 @@ perform_tracking = TRUE;
 
 ///////////// tracking_max_speed //////////////////////
 //
-// Maximum allowable speed for tracks.
+// Maximum allowable speed for tracks (km/hr).
 //
 // This value is used to limit the search for a match in the tracking 
 //   algorithm.
@@ -1442,7 +1455,7 @@ tracking_use_runs_for_overlaps = TRUE;
 //
 // Min sum overlap fraction.
 //
-// To characterize the overap of storm shapes at successive scan times, 
+// To characterize the overlap of storm shapes at successive scan times, 
 //   two overlap fractions can be computed: (1) the overlap area divided 
 //   by the area of the storm at time 1, and (2) the overlap area divided 
 //   by the area of the storm at time 2. These two fractions are summed 
@@ -1468,9 +1481,9 @@ tracking_min_sum_fraction_overlap = 0.6;
 // Forecast mode.
 //
 // TREND - linear trend. PARABOLIC - parabolic trend on growth, linear 
-//   trend on decay. The parabola peaks at time parabolic_growth_period 
-//   from present. REGRESSION - uses regression equations for forecast 
-//   (experimental).
+//   trend on decay. The parabola peaks at time 
+//   tracking_parabolic_growth_period from present. REGRESSION - uses 
+//   regression equations for forecast (experimental).
 //
 // Type: enum
 // Options:
@@ -1564,7 +1577,7 @@ tracking_min_history_for_valid_forecast = 0;
 // Option to scale forecasts by history.
 //
 // If this is set, forecasts are scaled by the ratio of history over 
-//   min_history_for_scaling.
+//   tracking_history_for_scaling.
 //
 // Type: boolean
 
@@ -1575,8 +1588,8 @@ tracking_scale_forecasts_by_history = TRUE;
 // History value for scaling forecasts (secs).
 //
 // If a storm has a history less than this value, the forecast values 
-//   are scaled by the ratio of history over history_for_scaling. If the 
-//   storm history exceeds this value, the scale factor is 1.0.
+//   are scaled by the ratio of history over tracking_history_for_scaling. 
+//   If the storm history exceeds this value, the scale factor is 1.0.
 //
 // Type: double
 
@@ -1591,7 +1604,7 @@ tracking_history_for_scaling = 1200;
 //   recent history are put into a list. The median of this list is 
 //   computed. If any value in the list exceeds the median by a given 
 //   factor, the value is replaced by the median. After this is done, the 
-//   history is updated. See 'tracking_max_rel_speed_change.'.
+//   history is updated. See 'tracking_rel_speed_max_change'.
 //
 // Type: boolean
 
@@ -1615,7 +1628,7 @@ tracking_rel_speed_max_change = 12;
 //
 // See 'tracking_limit_rel_speed_change'. The track must have this 
 //   number of scans before the check can be applied. For the speed check 
-//   to work this number must be less than on equal to the size of the 
+//   to work this number must be less than or equal to the size of the 
 //   tracking_forecast_weights array.
 //
 // Minimum val: 3
@@ -1672,7 +1685,7 @@ tracking_smooth_invalid_forecasts = TRUE;
 //
 // If this is TRUE, spatial smoothing is performed on storms with a 
 //   valid forecast. The smoothed motion INCLUDES the motion of the storm 
-//   being smoothed. See also tracking_smooth_erratic_motion.
+//   being smoothed. See also tracking_smooth_erratic_only.
 //
 // Type: boolean
 
@@ -1701,8 +1714,8 @@ tracking_smoothing_radius = 120;
 //
 // Min number of other storms for smoothing.
 //
-// This is the minumum number of storms to be used for smoothing. If 
-//   this criteria is not met, smoothing will not be performed.
+// This is the minimum number of storms to be used for smoothing. If 
+//   this criterion is not met, smoothing will not be performed.
 //
 // Type: int
 
@@ -1716,7 +1729,7 @@ tracking_smoothing_min_nstorms = 5;
  
 ///////////// smoothing_weight_uses_inverse_distance //
 //
-// Option to weight motion based on the inverse of the distacne apart.
+// Option to weight motion based on the inverse of the distance apart.
 //
 // If true, the motion of each storm is weighted by the inverse of the 
 //   distance away from the storm to be smoothed.
@@ -1770,12 +1783,12 @@ tracking_smooth_fast_growth_decay = FALSE;
 //
 // Area growth ratio threshold for smoothing motion.
 //
-// See tracking_smooth_growth_decay. The area ratio is defined as (a2 - 
-//   a1) / a1, where a2 is the current area and a1 is the previous area. 
-//   Motion will only be smoothed if the ratio exceeds the specified 
-//   value. The normal checks on smoothing will apply - search radius, min 
-//   and max number of storms to be used for smoothing. If the smoothing 
-//   fails the forecast will be marked as invalid.
+// See tracking_smooth_fast_growth_decay. The area ratio is defined as 
+//   (a2 - a1) / a1, where a2 is the current area and a1 is the previous 
+//   area. Motion will only be smoothed if the ratio exceeds the specified 
+//   value. The normal checks on smoothing will apply - search radius and 
+//   min number of storms to be used for smoothing. If the smoothing fails 
+//   the forecast will be marked as invalid.
 //
 // Type: double
 
@@ -1785,12 +1798,12 @@ tracking_smoothing_growth_threshold = 2;
 //
 // Area decay ratio threshold for smoothing motion.
 //
-// See tracking_smooth_growth_decay. The area ratio is defined as (a2 - 
-//   a1) / a1, where a2 is the current area and a1 is the previous area. 
-//   Motion will only be smoothed if the ratio is less than the specified 
-//   value. The normal checks on smoothing will apply - search radius, min 
-//   and max number of storms to be used for smoothing. If the smoothing 
-//   fails the forecast will be marked as invalid.
+// See tracking_smooth_fast_growth_decay. The area ratio is defined as 
+//   (a2 - a1) / a1, where a2 is the current area and a1 is the previous 
+//   area. Motion will only be smoothed if the ratio is less than the 
+//   specified value. The normal checks on smoothing will apply - search 
+//   radius and min number of storms to be used for smoothing. If the 
+//   smoothing fails the forecast will be marked as invalid.
 //
 // Type: double
 
@@ -1800,9 +1813,9 @@ tracking_smoothing_decay_threshold = -0.5;
 //
 // SMOOTHING - DETECTING ERRATIC FORECASTS.
 //
-// To determine whether a forecast is eratic, the error of the speed and 
-//   direction is computed for a storm as compared with the mean motion 
-//   for the storms within the radius of influence.
+// To determine whether a forecast is erratic, the error of the speed 
+//   and direction is computed for a storm as compared with the mean 
+//   motion for the storms within the radius of influence.
 //
 //======================================================================
  
@@ -1816,7 +1829,8 @@ tracking_smoothing_decay_threshold = -0.5;
 //   smoothed motion DOES NOT INCLUDE the motion of the storm being 
 //   smoothed. A forecast is considered erratic if the speed or direction 
 //   of the forecast differs significantly from the mean motion of 
-//   surrounding storms. See also max_speed_error and max_dirn_error.
+//   surrounding storms. See also erratic_forecast_speed_error and 
+//   erratic_forecast_direction_error.
 //
 // Type: boolean
 
@@ -1828,8 +1842,8 @@ tracking_smooth_erratic_only = TRUE;
 //
 // The speed error is computed as:
 // 	(100 * abs(speed - mean_speed)) / max(speed, mean_speed)
-// If the speed error exceeds this this value, the forecast is 
-//   considered erratic.
+// If the speed error exceeds this value, the forecast is considered 
+//   erratic.
 //
 // Type: double
 
@@ -1839,9 +1853,8 @@ erratic_forecast_speed_error = 55;
 //
 // Direction error for erratic forecasts - degrees.
 //
-// If the forecast direction speed for a storm differes from the mean 
-//   direction by more than this value, the forecast is considered 
-//   erratic.
+// If the forecast direction for a storm differs from the mean direction 
+//   by more than this value, the forecast is considered erratic.
 //
 // Type: double
 
